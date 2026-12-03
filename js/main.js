@@ -102,7 +102,7 @@
       var business = val('business');
       var message = val('message');
 
-      var subject = 'Commercial estimate request' + (business ? ' — ' + business : (name ? ' — ' + name : ''));
+      var subject = 'Commercial service / estimate request' + (business ? ' — ' + business : (name ? ' — ' + name : ''));
       var lines = [
         'Name: ' + name,
         'Phone: ' + phone,
@@ -166,7 +166,7 @@
       ];
 
       window.location.href = 'mailto:' + FORM_EMAIL + '?' + new URLSearchParams({
-        subject: 'Free Commercial Estimate — ' + hName,
+        subject: 'Commercial Service / Estimate Request — ' + hName,
         body: lines.join('\r\n')
       }).toString();
 
@@ -288,6 +288,52 @@
       if ('onscrollend' in window) {
         track.addEventListener('scrollend', onSettled, { passive: true });
       }
+    });
+  }
+
+  /* ---------- Minimal Service Footprint Map Highlight ---------- */
+  var fpSection = doc.getElementById('footprint-map-section');
+  if (fpSection) {
+    var cityBtns = Array.prototype.slice.call(fpSection.querySelectorAll('[data-map-city]'));
+    var mapNodes = Array.prototype.slice.call(fpSection.querySelectorAll('[data-map-node]'));
+    var routeLine = doc.getElementById('map-route-line');
+
+    function highlightCity(cityKey) {
+      cityBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-map-city') === cityKey ? 'true' : 'false');
+      });
+
+      var activeNode = null;
+      mapNodes.forEach(function (node) {
+        var isMatch = node.getAttribute('data-map-node') === cityKey;
+        node.classList.toggle('is-active', isMatch);
+        var dot = node.querySelector('.city-dot');
+        if (dot) {
+          if (node.classList.contains('is-hq')) dot.setAttribute('r', '8');
+          else dot.setAttribute('r', isMatch ? '6.5' : '4.5');
+        }
+        if (isMatch) activeNode = node;
+      });
+
+      if (routeLine && activeNode && cityKey !== 'little-rock') {
+        routeLine.setAttribute('x2', activeNode.getAttribute('data-x'));
+        routeLine.setAttribute('y2', activeNode.getAttribute('data-y'));
+        routeLine.removeAttribute('hidden');
+      } else if (routeLine) {
+        routeLine.setAttribute('hidden', '');
+      }
+    }
+
+    cityBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        highlightCity(btn.getAttribute('data-map-city'));
+      });
+    });
+
+    mapNodes.forEach(function (node) {
+      node.addEventListener('click', function () {
+        highlightCity(node.getAttribute('data-map-node'));
+      });
     });
   }
 
